@@ -221,6 +221,18 @@ var cvsStore = (function () {
       return n;
     },
 
+    // 상품 리스트 자동 업로드(exe) 최근 실행 정보 — 설정 화면에서만 조회(부가 정보라 hydrate에는 안 넣음). 없으면 null.
+    fetchUploadStatus: function () {
+      return db()
+        .request("GET", "/rest/v1/cvs_product_upload_status?select=*")
+        .then(function (rows) {
+          return rows[0] || null;
+        })
+        .catch(function () {
+          return null;
+        });
+    },
+
     // ---- 구역 관리(설정 화면) ----
     addZone: function (name) {
       var clean = normalizeName(name);

@@ -92,6 +92,30 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
+  // ---------------- 상품 리스트 자동 업로드(exe) 최근 실행 ----------------
+  function uploadStatusHtml(row) {
+    if (!row) {
+      return '<div class="item-sub">아직 자동 업로드 기록이 없습니다.</div>';
+    }
+    return (
+      '<div class="item-sub">최근 업로드: ' + shellEsc(fmtDateTime(new Date(row.uploaded_at))) +
+      " (" + shellEsc(row.file_label) + "월 기준, 신규 " + row.new_count + "건 / 전체 " + row.total_count + "건)</div>"
+    );
+  }
+
+  function loadUploadStatus() {
+    var el = document.getElementById("upload-status");
+    if (!el) {
+      return;
+    }
+    cvsStore.fetchUploadStatus().then(function (row) {
+      var cur = document.getElementById("upload-status");
+      if (cur) {
+        cur.innerHTML = uploadStatusHtml(row);
+      }
+    });
+  }
+
   // ---------------- 화면 ----------------
   function renderSettings() {
     var html = renderShell("편의점", "", "설정");
@@ -109,6 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     html += '<div class="form-card form-card-wide" style="margin-top:16px">';
     html += '<h2 style="margin-top:0">상품 관리</h2>';
+    html += '<div id="upload-status" style="margin-bottom:12px"><div class="item-sub">최근 업로드 확인 중…</div></div>';
     html += '<form id="product-form">' +
       '<div class="form-field"><label for="product-name">상품명</label><input type="text" id="product-name" maxlength="60" placeholder="새 상품명" /></div>' +
       '<div class="form-field"><label for="product-barcode">바코드(선택)</label><input type="text" id="product-barcode" maxlength="30" placeholder="나중에 입력해도 됩니다" /></div>' +
@@ -153,6 +178,8 @@ document.addEventListener("DOMContentLoaded", function () {
         renderSettings();
       });
     });
+
+    loadUploadStatus();
   }
 
   // 삭제·복원·완전삭제 버튼(한 번만 연결 — 화면은 다시 그려지므로 위임으로 처리)
