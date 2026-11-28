@@ -4,7 +4,7 @@
 var CVS_ZONES = ["포스쪽 오픈케이스", "창고쪽 오픈케이스", "핫바류", "그 외 식품류"];
 
 var CVS_CHECK_START_MIN = 11 * 60; // 확인 구간 시작 11:00 (오픈 10시지만 오픈 직후 바로 폐기하므로 11시부터)
-var CVS_CHECK_END_MIN = 19 * 60; // 확인 구간 끝 19:00(정각 포함)
+var CVS_EVENING_CUTOFF_MIN = 17 * 60 + 40; // 이 시각(17:40) 이후 기한은 10분 전이 아니라 17:30에 알림(마감 전에 폐기 확인)
 var CVS_ALERT_BEFORE_MIN = 10; // 구간 안 기한은 10분 전에 알림
 var CVS_EVENING_ALERT_MIN = 17 * 60 + 30; // 구간 밖 기한은 확인일 17:30에 알림
 var CVS_DEFAULT_TIME = "23:59"; // 시간이 없는 날짜(옛 엑셀 자료)의 기본 시간
@@ -31,10 +31,10 @@ function checkDateOf(expiresAt) {
   return cvsYmd(day);
 }
 
-// 알림 시각: 11:00~19:00(정각 포함)이면 기한 10분 전, 그 밖에는 확인일 17:30
+// 알림 시각: 11:00 이상 17:40 미만이면 기한 10분 전, 그 밖(17:40부터 다음 날 11:00 전)에는 확인일 17:30
 function alertAtOf(expiresAt) {
   var m = cvsMinuteOfDay(expiresAt);
-  if (m >= CVS_CHECK_START_MIN && m <= CVS_CHECK_END_MIN) {
+  if (m >= CVS_CHECK_START_MIN && m < CVS_EVENING_CUTOFF_MIN) {
     return new Date(expiresAt.getTime() - CVS_ALERT_BEFORE_MIN * 60000);
   }
   var p = checkDateOf(expiresAt).split("-");
