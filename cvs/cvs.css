@@ -1047,6 +1047,11 @@
   margin: 12px 0 0;
 }
 
+/* 상태 문구 아래 [알림 다시 연결] 버튼 */
+.shell-push-row p + .btn-small {
+  margin-top: 8px;
+}
+
 /* 알림창 아래 안내 문구 */
 .shell-alert-note {
   margin: 12px 0 0;
