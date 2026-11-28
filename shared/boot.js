@@ -274,6 +274,9 @@
         btn.textContent = "로그아웃";
         btn.addEventListener("click", window.cvsLogout);
         document.body.appendChild(btn);
+        if (typeof syncPushSubscription === "function") {
+          syncPushSubscription(); // 알림이 허용된 기기는 앱을 열 때마다 서버 등록을 맞춘다(push.js)
+        }
       });
   }
 
