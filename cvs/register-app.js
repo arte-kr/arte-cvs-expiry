@@ -1,5 +1,5 @@
 // register.html(유통기한등록) — 상품명(자동완성) + 구역 + 유통기한(날짜·시) → cvsStore.addItem.
-// 아래에는 "일자별 등록현황"(처리 전 건을 유통기한 날짜별로 묶어 보여 주고, 여기서 바로 [수정])을 둔다.
+// 아래에는 "일자별 등록현황"(등록(입고)한 날짜별로 묶어 그날 등록한 건을 전부 보여주고, 처리 전 건만 여기서 바로 [수정])을 둔다.
 // 등록하면 화면을 다시 그린다(헤더 🔔 개수도 함께 갱신). 구역·날짜는 연속 입력을 위해 유지하고 상품명·시간만 비운다.
 // 바코드 버튼 아이콘(shell.js 아이콘과 같은 선 굵기의 카메라 모양). 실제 인식은 barcode-scan.js의 openBarcodeScanner — bind()의 barcode-btn 클릭 참고.
 var BARCODE_ICON =
@@ -63,22 +63,24 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
-  // 일자별 등록현황: 선택한 날(기본 오늘)에 유통기한이 걸린 처리 전(active) 건만 보여준다. 처리완료·삭제된 건은 보이지 않는다.
+  // 일자별 등록현황: 선택한 날(기본 오늘)에 "등록(입고)한" 건을 전부 보여준다(완전 삭제 제외). 유통기한처리 탭은 유통기한 기준으로 따로 조회되므로, 여기는 등록일 기준으로 구분한다.
+  // 처리완료·삭제된 건도 상태 표시와 함께 같이 보여주되(그날 실제 등록한 기록이므로), [수정]은 아직 처리 전(active)인 건에만 준다.
+  var STATUS_LABEL_REG = { done: "처리완료", trash: "삭제됨" };
   function statusHtml() {
     var today = todayStr();
     var day = state.statusDay;
     var rows = cvsStore
       .listItems()
       .filter(function (it) {
-        return it.status === "active" && cvsYmd(new Date(it.expiresAt)) === day;
+        return it.status !== "purged" && cvsYmd(new Date(it.createdAt)) === day;
       })
       .map(function (it) {
         return { item: it, exp: new Date(it.expiresAt) };
       })
       .sort(function (a, b) {
-        return a.exp - b.exp || a.item.name.localeCompare(b.item.name, "ko");
+        return new Date(a.item.createdAt) - new Date(b.item.createdAt) || a.item.name.localeCompare(b.item.name, "ko");
       });
-    var tag = day < today ? '<span class="status-badge status-overdue">지남</span>' : day === today ? '<span class="status-badge status-today">오늘</span>' : "";
+    var tag = day === today ? '<span class="status-badge status-today">오늘</span>' : "";
     var head = '<div class="day-head"><strong>' + fmtDate(parseLocal(day, "00:00")) + "</strong>" + tag + '<span class="day-count">' + rows.length + "건</span></div>";
     if (rows.length === 0) {
       return statusDayFilterHtml() + head + '<div class="settings-empty">등록된 건이 없습니다.</div>';
@@ -89,10 +91,14 @@ document.addEventListener("DOMContentLoaded", function () {
       '<ul class="day-list">' +
       rows
         .map(function (r) {
+          var it = r.item;
+          var label = STATUS_LABEL_REG[it.status];
+          var badge = label ? '<span class="status-badge status-' + it.status + '">' + label + "</span>" : "";
+          var editBtn = it.status === "active" ? '<button type="button" class="btn-small btn-ghost" data-edit="1">수정</button>' : "";
           return (
-            '<li class="day-row" data-id="' + shellEsc(r.item.id) + '"><div class="day-row-main"><strong>' + shellEsc(r.item.name) + "</strong><span>" +
-            shellEsc(r.item.zone) + " · " + cvsPad2(r.exp.getHours()) + ":" + cvsPad2(r.exp.getMinutes()) +
-            '</span></div><button type="button" class="btn-small btn-ghost" data-edit="1">수정</button></li>'
+            '<li class="day-row" data-id="' + shellEsc(it.id) + '"><div class="day-row-main"><div class="item-head"><strong>' + shellEsc(it.name) + "</strong>" + badge +
+            '</div><span>' + shellEsc(it.zone) + " · 기한 " + fmtDateTime(r.exp) +
+            "</span></div>" + editBtn + "</li>"
           );
         })
         .join("") +
@@ -150,7 +156,7 @@ document.addEventListener("DOMContentLoaded", function () {
     html += '<div class="form-message show ' + (state.message ? state.message.kind : "") + '" id="form-message"' + (state.message ? "" : ' style="display:none"') + ">" +
       (state.message ? shellEsc(state.message.text) : "") + "</div>";
     html += "</form>";
-    html += '<h2>일자별 등록현황(유통기한 만료일 기준)</h2><div id="status-area" class="form-card form-card-wide">' + statusHtml() + "</div></main>";
+    html += '<h2>일자별 등록현황(등록한 날짜 기준)</h2><div id="status-area" class="form-card form-card-wide">' + statusHtml() + "</div></main>";
     app.innerHTML = html;
     bind();
     bindStatusDayInput();

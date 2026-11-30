@@ -1164,6 +1164,11 @@
   color: #15803d;
 }
 
+.status-trash {
+  background: #e2e8f0;
+  color: #475569;
+}
+
 .view-toggle {
   margin-bottom: 12px;
 }
