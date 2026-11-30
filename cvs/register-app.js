@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", function () {
     html += '<div class="form-message show ' + (state.message ? state.message.kind : "") + '" id="form-message"' + (state.message ? "" : ' style="display:none"') + ">" +
       (state.message ? shellEsc(state.message.text) : "") + "</div>";
     html += "</form>";
-    html += '<h2>일자별 등록현황</h2><div id="status-area" class="form-card form-card-wide">' + statusHtml() + "</div></main>";
+    html += '<h2>일자별 등록현황(유통기한 만료일 기준)</h2><div id="status-area" class="form-card form-card-wide">' + statusHtml() + "</div></main>";
     app.innerHTML = html;
     bind();
     bindStatusDayInput();
